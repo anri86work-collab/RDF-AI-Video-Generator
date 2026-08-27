@@ -1,0 +1,172 @@
+RESUME_BLOCK_PHASE2.md (UPDATED)
+
+# RECON STUDIO — RDF ENGINE #002 — PHASE 2 RESUME BLOCK
+
+### Phase: Merge / Combine Implementation
+### Date: 23 August 2026
+### Status: 🟡 IN PROGRESS (Corrective Action Applied)
+
+---
+
+## 1. PHASE 2 OBJECTIVES
+
+Implementasi actual FFmpeg commands untuk:
+
+✅ Merge/Combine multiple media (images/videos)
+✅ Aspect ratio handling (16:9, 9:16, 1:1)
+✅ Background music integration
+✅ Proper render execution lifecycle
+✅ Progress tracking foundation
+
+---
+
+## 2. CORRECTIVE ACTION HISTORY
+
+### CA-001: Fix Placeholder Generator
+**Date:** 23 August 2026  
+**Root Cause:** Invalid FFmpeg `lavfi color` filter expression menggunakan HSL yang menyebabkan filter-parser ambiguity.  
+**Fix:** Replace HSL color expression dengan standard color names (red, green, blue).  
+**Status:** ✅ IMPLEMENTED
+
+### CA-002: Improve Diagnostic/Error Visibility
+**Date:** 23 August 2026  
+**Root Cause:** Error reporting tidak expose FFmpeg stderr dan command context, menyulitkan forensic debugging.  
+**Fix:** 
+- `main.py`: Expose stderr dan command saat placeholder generation gagal
+- `ffmpeg_provider.py`: Expose failed_stage, failed_command, dan ffmpeg_stderr di job metadata
+**Status:** ✅ IMPLEMENTED
+
+---
+
+## 3. DELIVERABLES
+
+### ✅ Aspect Ratio Utility (`core/utils/aspect_ratio.py`)
+- Preset aspect ratios: 16:9, 9:16, 1:1, 4:3, 21:9
+- Resolution calculator
+- FFmpeg scale filter generator
+
+### ✅ FFmpeg Manager Enhancement (`core/services/ffmpeg_manager.py`)
+- Media info retrieval (FFprobe integration)
+- Duration extraction
+- Progress parsing dari FFmpeg stderr
+
+### ✅ FFmpeg Provider Implementation (`core/engines/providers/ffmpeg_provider.py`)
+- Actual FFmpeg command execution
+- Merge pipeline: normalize → concatenate → add BGM
+- CA-002: Improved error reporting dengan expose stderr dan command context
+- Proper error handling
+- Job lifecycle management
+
+### ✅ Test Script Update (`main.py`)
+- CA-001: Fixed placeholder generator (HSL → standard colors)
+- CA-002: Improved error visibility
+- Auto-generate placeholder images jika tidak ada
+- Output verification
+
+### ✅ Documentation
+- `RESUME_BLOCK_PHASE2.md`: Resume block ini
+
+---
+
+## 4. IMPLEMENTATION DETAILS
+
+### Merge Pipeline Flow
+
+Input Files (images/videos)
+↓
+Normalize (scale, pad, convert to consistent format)
+↓
+Concatenate (FFmpeg concat demuxer)
+↓
+Add BGM (optional)
+↓
+Output Video
+
+
+### FFmpeg Commands
+
+#### Normalize Image/Video
+```bash
+ffmpeg -y -i input.jpg -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2" -t 3 -c:v libx264 -pix_fmt yuv420p -r 30 normalized.mp4
+
+
+Concatenate
+
+ffmpeg -y -f concat -safe 0 -i concat_list.txt -c copy output.mp4
+
+Add BGM
+
+ffmpeg -y -i video.mp4 -i bgm.mp3 -c:v copy -c:a aac -shortest final.mp4
+
+5. TESTING INSTRUCTIONS
+Pastikan FFmpeg sudah terpasang di folder ffmpeg/
+Jalankan: python main.py
+Script akan auto-generate placeholder images jika tidak ada
+Output video akan dibuat di test_assets/output_merge.mp4
+Expected Output
+
+✅ PHASE 2 TEST PASSED!
+============================================================
+
+Actual MP4 merge pipeline executed successfully:
+  ✓ Placeholder images generated
+  ✓ Project created
+  ✓ Render job created
+  ✓ FFmpeg normalize executed
+  ✓ FFmpeg concatenate executed
+  ✓ Output MP4 artifact verified
+
+Phase 2 is ready for final review.
+
+6. VALIDATION REQUIREMENTS
+Test A — Placeholder generation
+✅ Generate 3 valid JPG images (red, green, blue)
+✅ Images at 1920×1080
+✅ Use existing FFmpegManager
+✅ Use bundled ffmpeg.exe
+✅ No dependency on Windows PATH
+Test B — Physical artifact verification
+✅ test_assets/image1.jpg exists
+✅ test_assets/image2.jpg exists
+✅ test_assets/image3.jpg exists
+Test C — Continue into actual Phase 2 pipeline
+✅ Placeholder generation
+✅ Project creation
+✅ Render job creation
+✅ Render job execution
+✅ FFmpeg Provider execution
+✅ Normalize stage
+✅ Concatenate stage
+✅ Output MP4 artifact
+Test D — Failure diagnostics
+✅ Expose failed_stage
+✅ Expose failed_command
+✅ Expose ffmpeg_stderr
+✅ Expose job error message
+7. KNOWN LIMITATIONS
+Transitions belum diimplementasi (hanya concatenate sederhana)
+Subtitle overlay belum diimplementasi
+Progress tracking belum real-time (hanya di akhir)
+Image-to-Video dan Text-to-Video masih placeholder (Phase 3-4)
+8. NEXT PHASES
+Phase 3: Image-to-Video (Template)
+Ken Burns effect (zoom, pan)
+Slideshow dengan transitions
+Cinematic effects
+Phase 4: Text-to-Video (Template)
+Text animations
+Font styling
+Duration control
+9. IMPORTANT NOTES
+Phase 2 Status:
+Corrective actions CA-001 dan CA-002 telah diimplementasi
+Menunggu actual MP4 merge execution untuk final PASS
+TIDAK akan lanjut ke Phase 3 sebelum Phase 2 proven
+Lessons Learned:
+Jangan asumsikan FFmpeg command valid tanpa test langsung
+HSL color expression bisa menyebabkan filter-parser ambiguity
+Error reporting harus expose full diagnostic untuk forensic debugging
+END OF PHASE 2 RESUME BLOCK
+— Qwen
+Executor — RDF Engine #002
+RECON STUDIO
